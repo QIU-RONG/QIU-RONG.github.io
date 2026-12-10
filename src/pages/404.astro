@@ -1,0 +1,48 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="页面未找到">
+  <section class="not-found">
+    <p class="code">404</p>
+    <h1 class="title">这个页面好像走丢了</h1>
+    <p class="desc">链接可能已经变更，或者这篇文章尚未发布。</p>
+    <div class="actions">
+      <a href="/" class="chip active">回到首页</a>
+      <a href="/blog" class="chip">浏览全部文章</a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found {
+    padding: 4rem 0;
+    text-align: center;
+  }
+
+  .code {
+    margin: 0 0 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 3.25rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    line-height: 1;
+  }
+
+  .title {
+    margin: 0 0 0.6rem;
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+
+  .desc {
+    margin: 0 0 1.75rem;
+    color: var(--text-secondary);
+  }
+
+  .actions {
+    display: flex;
+    justify-content: center;
+    gap: 0.65rem;
+  }
+</style>

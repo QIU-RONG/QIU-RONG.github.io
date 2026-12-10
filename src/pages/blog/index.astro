@@ -1,0 +1,252 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+
+const allPosts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+
+const categories = Array.from(new Set(allPosts.map((p) => p.data.category)));
+const tags = Array.from(new Set(allPosts.flatMap((p) => p.data.tags)));
+---
+
+<BaseLayout title="文章" description="全部文章列表，支持按分类与标签即时筛选。">
+  <header class="page-header">
+    <h1 class="page-title">全部文章</h1>
+    <p class="page-subtitle">
+      共 {allPosts.length} 篇文章，按时间倒序排列。可按分类或标签筛选，或按 <code>⌘K</code> 搜索全文。
+    </p>
+  </header>
+
+  <!-- Filter Controls -->
+  <section class="filter-panel" aria-label="文章筛选">
+    <div class="filter-row">
+      <span class="filter-label">分类</span>
+      <div class="filter-chips" id="category-filters">
+        <button type="button" class="chip active" data-filter-category="all">全部</button>
+        {
+          categories.map((cat) => (
+            <button type="button" class="chip" data-filter-category={cat}>
+              {cat}
+            </button>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="filter-row">
+      <span class="filter-label">标签</span>
+      <div class="filter-chips" id="tag-filters">
+        <button type="button" class="chip active" data-filter-tag="all">全部</button>
+        {
+          tags.map((tag) => (
+            <button type="button" class="chip" data-filter-tag={tag}>
+              #{tag}
+            </button>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="filter-summary">
+      <span id="filter-count">显示 {allPosts.length} 篇文章</span>
+      <button type="button" id="reset-filters-btn" class="reset-btn" hidden>清除筛选</button>
+    </div>
+  </section>
+
+  <!-- Posts List -->
+  <section id="posts-container" class="posts-container">
+    {
+      allPosts.map((post) => (
+        <PostCard
+          slug={post.id}
+          title={post.data.title}
+          description={post.data.description}
+          pubDate={post.data.pubDate}
+          category={post.data.category}
+          tags={post.data.tags}
+          body={post.body}
+        />
+      ))
+    }
+  </section>
+
+  <div id="empty-filter-state" class="empty-state" hidden>
+    <p>当前筛选条件下没有找到匹配的文章。</p>
+    <button type="button" id="empty-reset-btn" class="chip active">查看全部文章</button>
+  </div>
+</BaseLayout>
+
+<script is:inline>
+  (() => {
+    const categoryBtns = Array.from(document.querySelectorAll('[data-filter-category]'));
+    const tagBtns = Array.from(document.querySelectorAll('[data-filter-tag]'));
+    const cards = Array.from(document.querySelectorAll('#posts-container .post-card'));
+    const countEl = document.getElementById('filter-count');
+    const resetBtn = document.getElementById('reset-filters-btn');
+    const emptyState = document.getElementById('empty-filter-state');
+    const emptyResetBtn = document.getElementById('empty-reset-btn');
+
+    let selectedCategory = 'all';
+    let selectedTag = 'all';
+
+    function syncFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      selectedCategory = params.get('category') || 'all';
+      selectedTag = params.get('tag') || 'all';
+    }
+
+    function updateUrl() {
+      const params = new URLSearchParams();
+      if (selectedCategory !== 'all') params.set('category', selectedCategory);
+      if (selectedTag !== 'all') params.set('tag', selectedTag);
+      const query = params.toString();
+      const nextUrl = query ? `${window.location.pathname}?${query}` : window.location.pathname;
+      window.history.replaceState({}, '', nextUrl);
+    }
+
+    function applyFilter() {
+      categoryBtns.forEach((btn) =>
+        btn.classList.toggle('active', btn.dataset.filterCategory === selectedCategory)
+      );
+      tagBtns.forEach((btn) =>
+        btn.classList.toggle('active', btn.dataset.filterTag === selectedTag)
+      );
+
+      let visibleCount = 0;
+      cards.forEach((card) => {
+        const cat = card.dataset.category || '';
+        const cardTags = (card.dataset.tags || '').split(',').filter(Boolean);
+        const matchCat = selectedCategory === 'all' || cat === selectedCategory;
+        const matchTag = selectedTag === 'all' || cardTags.includes(selectedTag);
+        const show = matchCat && matchTag;
+        card.hidden = !show;
+        if (show) visibleCount += 1;
+      });
+
+      if (countEl) {
+        countEl.textContent = `显示 ${visibleCount} 篇文章`;
+      }
+      const isFiltered = selectedCategory !== 'all' || selectedTag !== 'all';
+      if (resetBtn) resetBtn.hidden = !isFiltered;
+      if (emptyState) emptyState.hidden = visibleCount > 0;
+    }
+
+    categoryBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectedCategory = btn.dataset.filterCategory || 'all';
+        updateUrl();
+        applyFilter();
+      });
+    });
+
+    tagBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectedTag = btn.dataset.filterTag || 'all';
+        updateUrl();
+        applyFilter();
+      });
+    });
+
+    const resetAll = () => {
+      selectedCategory = 'all';
+      selectedTag = 'all';
+      updateUrl();
+      applyFilter();
+    };
+
+    resetBtn?.addEventListener('click', resetAll);
+    emptyResetBtn?.addEventListener('click', resetAll);
+
+    syncFromUrl();
+    applyFilter();
+  })();
+</script>
+
+<style>
+  .page-subtitle code {
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+    padding: 0.1rem 0.35rem;
+    border-radius: 4px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+  }
+
+  .filter-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    padding: 1.15rem 1.25rem;
+    margin-bottom: 1.75rem;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+  }
+
+  .filter-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.85rem;
+  }
+
+  .filter-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    padding-top: 0.35rem;
+    min-width: 2.2rem;
+    flex-shrink: 0;
+  }
+
+  .filter-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .filter-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 0.7rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+
+  .reset-btn {
+    border: 0;
+    background: transparent;
+    color: var(--accent);
+    font-size: 0.82rem;
+    font-weight: 500;
+    padding: 0;
+  }
+
+  .reset-btn:hover {
+    text-decoration: underline;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 3.5rem 1rem;
+    color: var(--text-secondary);
+  }
+
+  .empty-state p {
+    margin: 0 0 1rem;
+  }
+
+  @media (max-width: 560px) {
+    .filter-row {
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .filter-label {
+      padding-top: 0;
+    }
+  }
+</style>

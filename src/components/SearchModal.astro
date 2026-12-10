@@ -1,0 +1,294 @@
+<div class="search-backdrop" id="search-modal" hidden role="dialog" aria-modal="true" aria-label="站内搜索">
+  <div class="search-dialog">
+    <div class="search-input-wrap">
+      <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="8"></circle>
+        <path d="m21 21-4.3-4.3"></path>
+      </svg>
+      <input
+        type="search"
+        id="search-input"
+        class="search-input"
+        placeholder="搜索文章标题、正文、分类或标签..."
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <kbd class="search-esc">ESC</kbd>
+    </div>
+
+    <div class="search-results" id="search-results">
+      <div class="search-empty">输入关键词以检索文章，支持键盘 ↑↓ 选择、Enter 打开</div>
+    </div>
+
+    <div class="search-footer">
+      <span>支持标题 / 摘要 / 标签 / 分类检索</span>
+      <span id="search-count"></span>
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+  (() => {
+    const modal = document.getElementById('search-modal');
+    const openBtn = document.getElementById('open-search-btn');
+    const input = document.getElementById('search-input');
+    const resultsEl = document.getElementById('search-results');
+    const countEl = document.getElementById('search-count');
+    if (!modal || !input || !resultsEl || !countEl) return;
+
+    let indexData = null;
+    let activeIndex = -1;
+    let currentMatches = [];
+
+    const escapeHtml = (str) =>
+      String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+
+    async function ensureIndex() {
+      if (indexData) return indexData;
+      try {
+        const res = await fetch('/search-index.json');
+        indexData = await res.json();
+      } catch {
+        indexData = [];
+      }
+      return indexData;
+    }
+
+    function openModal() {
+      modal.hidden = false;
+      document.body.style.overflow = 'hidden';
+      input.focus();
+      input.select();
+      ensureIndex().then(() => renderResults(input.value));
+    }
+
+    function closeModal() {
+      modal.hidden = true;
+      document.body.style.overflow = '';
+    }
+
+    function renderResults(query) {
+      if (!indexData) return;
+      const q = query.trim().toLowerCase();
+      const items = !q
+        ? indexData.slice(0, 6)
+        : indexData.filter((item) => {
+            const haystack = [
+              item.title,
+              item.description,
+              item.category,
+              ...(item.tags || []),
+              item.excerpt || '',
+            ]
+              .join(' ')
+              .toLowerCase();
+            return q.split(/\s+/).every((token) => haystack.includes(token));
+          });
+
+      currentMatches = items;
+      activeIndex = items.length > 0 ? 0 : -1;
+      countEl.textContent = q ? `找到 ${items.length} 篇` : `共 ${indexData.length} 篇文章`;
+
+      if (items.length === 0) {
+        resultsEl.innerHTML = `<div class="search-empty">没有找到与 “${escapeHtml(query)}” 相关的文章</div>`;
+        return;
+      }
+
+      resultsEl.innerHTML = items
+        .map(
+          (item, i) => `
+          <a href="/blog/${encodeURIComponent(item.slug)}" class="search-item ${i === activeIndex ? 'active' : ''}" data-idx="${i}">
+            <div class="search-item-top">
+              <span class="search-item-title">${escapeHtml(item.title)}</span>
+              <span class="search-item-meta">${escapeHtml(item.category)} · ${escapeHtml(item.date)}</span>
+            </div>
+            <p class="search-item-desc">${escapeHtml(item.description)}</p>
+          </a>
+        `
+        )
+        .join('');
+    }
+
+    function updateActive(nextIdx) {
+      const links = resultsEl.querySelectorAll('.search-item');
+      if (!links.length) return;
+      activeIndex = (nextIdx + links.length) % links.length;
+      links.forEach((el, idx) => {
+        el.classList.toggle('active', idx === activeIndex);
+        if (idx === activeIndex) {
+          el.scrollIntoView({ block: 'nearest' });
+        }
+      });
+    }
+
+    openBtn?.addEventListener('click', openModal);
+
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    input.addEventListener('input', (e) => {
+      renderResults(e.target.value);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (modal.hidden) openModal();
+        else closeModal();
+        return;
+      }
+
+      if (modal.hidden) return;
+
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeModal();
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        updateActive(activeIndex + 1);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        updateActive(activeIndex - 1);
+      } else if (e.key === 'Enter' && activeIndex >= 0 && currentMatches[activeIndex]) {
+        e.preventDefault();
+        window.location.href = `/blog/${encodeURIComponent(currentMatches[activeIndex].slug)}`;
+      }
+    });
+  })();
+</script>
+
+<style>
+  .search-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 12vh 1rem 1rem;
+  }
+
+  .search-backdrop[hidden] {
+    display: none;
+  }
+
+  .search-dialog {
+    width: 100%;
+    max-width: 580px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+  }
+
+  .search-input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.9rem 1.1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .search-icon {
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+
+  .search-input {
+    flex: 1;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    font-size: 0.98rem;
+    outline: none;
+    font-family: inherit;
+  }
+
+  .search-input::placeholder {
+    color: var(--text-muted);
+  }
+
+  .search-esc {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    padding: 0.15rem 0.4rem;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--bg-subtle);
+  }
+
+  .search-results {
+    max-height: 360px;
+    overflow-y: auto;
+    padding: 0.5rem;
+  }
+
+  .search-results :global(.search-empty) {
+    padding: 2.2rem 1rem;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+  }
+
+  .search-results :global(.search-item) {
+    display: block;
+    padding: 0.75rem 0.85rem;
+    border-radius: var(--radius-sm);
+    transition: background-color var(--transition);
+  }
+
+  .search-results :global(.search-item:hover),
+  .search-results :global(.search-item.active) {
+    background: var(--bg-subtle);
+  }
+
+  .search-results :global(.search-item-top) {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .search-results :global(.search-item-title) {
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--text);
+  }
+
+  .search-results :global(.search-item-meta) {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .search-results :global(.search-item-desc) {
+    margin: 0;
+    font-size: 0.84rem;
+    color: var(--text-secondary);
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .search-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.6rem 1.1rem;
+    border-top: 1px solid var(--border);
+    background: var(--bg-subtle);
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+</style>

@@ -1,0 +1,125 @@
+---
+import { formatDate, estimateReadingTime } from '../utils/readingTime';
+
+interface Props {
+  slug: string;
+  title: string;
+  description: string;
+  pubDate: Date;
+  category: string;
+  tags: string[];
+  body?: string;
+  compact?: boolean;
+}
+
+const { slug, title, description, pubDate, category, tags, body = '', compact = false } = Astro.props;
+const { minutes } = estimateReadingTime(body);
+---
+
+<article
+  class:list={['post-card', { compact }]}
+  data-category={category}
+  data-tags={tags.join(',')}
+>
+  <a href={`/blog/${slug}`} class="post-card-link">
+    <div class="post-meta">
+      <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
+      <span class="sep">·</span>
+      <span class="post-category">{category}</span>
+      <span class="sep">·</span>
+      <span>约 {minutes} 分钟阅读</span>
+    </div>
+
+    <h3 class="post-title">{title}</h3>
+
+    {!compact && <p class="post-desc">{description}</p>}
+
+    {
+      tags.length > 0 && (
+        <div class="post-tags">
+          {tags.map((tag) => (
+            <span class="tag-pill">#{tag}</span>
+          ))}
+        </div>
+      )
+    }
+  </a>
+</article>
+
+<style>
+  .post-card {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .post-card:last-child {
+    border-bottom: none;
+  }
+
+  .post-card-link {
+    display: block;
+    padding: 1.35rem 0.75rem;
+    margin-inline: -0.75rem;
+    border-radius: var(--radius-md);
+    transition: background-color var(--transition);
+  }
+
+  .post-card.compact .post-card-link {
+    padding-block: 1rem;
+  }
+
+  .post-card-link:hover {
+    background: var(--bg-subtle);
+  }
+
+  .post-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    margin-bottom: 0.4rem;
+  }
+
+  .post-category {
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .post-title {
+    margin: 0 0 0.45rem;
+    font-size: 1.15rem;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+    line-height: 1.4;
+    color: var(--text);
+    transition: color var(--transition);
+  }
+
+  .post-card-link:hover .post-title {
+    color: var(--accent);
+  }
+
+  .post-desc {
+    margin: 0 0 0.75rem;
+    font-size: 0.93rem;
+    color: var(--text-secondary);
+    line-height: 1.65;
+  }
+
+  .post-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .tag-pill {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    padding: 0.1rem 0.5rem;
+    border-radius: var(--radius-full);
+  }
+</style>

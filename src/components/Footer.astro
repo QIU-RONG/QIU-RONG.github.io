@@ -1,0 +1,64 @@
+---
+import { SITE } from '../config';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-meta">
+      <span>© {year} {SITE.author}</span>
+      <span class="dot">·</span>
+      <span>用 Astro 静心构建</span>
+    </div>
+
+    <div class="footer-links">
+      {
+        SITE.socials.map((s) => (
+          <a
+            href={s.href}
+            target={s.href.startsWith('http') ? '_blank' : undefined}
+            rel={s.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+            class="footer-link"
+          >
+            {s.name}
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-top: 1px solid var(--border);
+    padding-block: 2rem;
+    margin-top: auto;
+  }
+
+  .footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+
+  .footer-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .footer-links {
+    display: flex;
+    align-items: center;
+    gap: 1.15rem;
+  }
+
+  .footer-link:hover {
+    color: var(--text);
+  }
+</style>

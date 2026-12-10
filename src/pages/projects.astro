@@ -1,0 +1,184 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { PROJECTS } from '../data/projects';
+
+const statuses = ['全部', '已上线', '开源', '进行中'];
+---
+
+<BaseLayout title="作品集" description="个人独立开发与开源项目合集。">
+  <header class="page-header">
+    <h1 class="page-title">作品集</h1>
+    <p class="page-subtitle">
+      这里收录了我平时构建的个人工具、开源项目与界面实验，注重轻量、清晰与长期可维护性。
+    </p>
+  </header>
+
+  <div class="status-filter" id="project-status-filter">
+    {
+      statuses.map((status, idx) => (
+        <button
+          type="button"
+          class:list={['chip', { active: idx === 0 }]}
+          data-status={status}
+        >
+          {status}
+        </button>
+      ))
+    }
+  </div>
+
+  <section class="projects-grid" id="projects-grid">
+    {
+      PROJECTS.map((project) => (
+        <article class="card project-card" data-project-status={project.status}>
+          <div class="project-top">
+            <span class="project-year">{project.year}</span>
+            <span class:list={['badge', { 'badge-accent': project.status === '已上线' }]}>
+              {project.status}
+            </span>
+          </div>
+
+          <h2 class="project-title">{project.title}</h2>
+          <p class="project-tagline">{project.tagline}</p>
+          <p class="project-desc">{project.description}</p>
+
+          <div class="project-stack">
+            {project.stack.map((tech) => (
+              <span class="stack-pill">{tech}</span>
+            ))}
+          </div>
+
+          <div class="project-links">
+            {project.demoUrl && (
+              <a href={project.demoUrl} target="_blank" rel="noopener noreferrer" class="project-link">
+                在线预览 ↗
+              </a>
+            )}
+            {project.repoUrl && (
+              <a href={project.repoUrl} target="_blank" rel="noopener noreferrer" class="project-link">
+                源码仓库 ↗
+              </a>
+            )}
+          </div>
+        </article>
+      ))
+    }
+  </section>
+</BaseLayout>
+
+<script is:inline>
+  (() => {
+    const btns = Array.from(document.querySelectorAll('#project-status-filter [data-status]'));
+    const cards = Array.from(document.querySelectorAll('#projects-grid [data-project-status]'));
+
+    btns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const status = btn.dataset.status || '全部';
+        btns.forEach((b) => b.classList.toggle('active', b === btn));
+        cards.forEach((card) => {
+          card.hidden = status !== '全部' && card.dataset.projectStatus !== status;
+        });
+      });
+    });
+  })();
+</script>
+
+<style>
+  .status-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.1rem;
+  }
+
+  .project-card {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .project-card:hover {
+    transform: translateY(-2px);
+  }
+
+  .project-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.75rem;
+  }
+
+  .project-year {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  .project-title {
+    margin: 0 0 0.3rem;
+    font-size: 1.15rem;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+  }
+
+  .project-tagline {
+    margin: 0 0 0.65rem;
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+  }
+
+  .project-desc {
+    margin: 0 0 1.1rem;
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    line-height: 1.65;
+  }
+
+  .project-stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-top: auto;
+    margin-bottom: 1rem;
+  }
+
+  .stack-pill {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    padding: 0.14rem 0.5rem;
+    border-radius: 5px;
+    background: var(--bg-subtle);
+    color: var(--text-secondary);
+  }
+
+  .project-links {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .project-link {
+    font-size: 0.84rem;
+    font-weight: 500;
+    color: var(--accent);
+  }
+
+  .project-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  @media (max-width: 640px) {
+    .projects-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

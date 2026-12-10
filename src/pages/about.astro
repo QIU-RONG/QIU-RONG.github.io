@@ -1,0 +1,185 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config';
+
+const skills = [
+  'TypeScript',
+  'Astro',
+  'React / Next.js',
+  'CSS 设计系统',
+  'Node.js',
+  'UI / 交互设计',
+  '性能优化',
+  '技术写作',
+];
+
+const timeline = [
+  {
+    period: '2025 — 至今',
+    title: '独立产品与前端架构探索',
+    desc: '专注于构建轻量、长生命周期的内容工具与开发者体验，并在本博客持续输出实践记录。',
+  },
+  {
+    period: '2022 — 2025',
+    title: '高级前端工程师 · 消费级 Web 应用',
+    desc: '负责核心设计系统与性能治理，推动组件库标准化，显著改善首屏加载与可读性体验。',
+  },
+  {
+    period: '2020 — 2022',
+    title: '全栈开发 · 创意与效率工具',
+    desc: '从零参与多个 Web 应用的设计与交付，开始建立系统的工程写作习惯。',
+  },
+];
+---
+
+<BaseLayout title="关于我" description={`关于 ${SITE.author} 以及这个个人博客的故事。`}>
+  <header class="page-header">
+    <h1 class="page-title">关于我</h1>
+    <p class="page-subtitle">
+      你好，我是 {SITE.author}，现居{SITE.location}，一名热爱清晰排版与克制设计的{SITE.role}。
+    </p>
+  </header>
+
+  <section class="about-block prose">
+    <h2>为什么写博客</h2>
+    <p>
+      在信息流越来越快的时代，我更希望拥有一块属于自己的安静角落——不受算法分发左右，用纯文本
+      Markdown 沉淀那些真正经得起回看的技术思考、设计原则和生活片段。
+    </p>
+    <p>
+      你可以在 <code>src/config.ts</code> 中一键替换个人简介、社交链接和站点标题，也可以直接在
+      <code>src/content/blog/</code> 目录下新建 <code>.md</code> 文件开始写作。
+    </p>
+  </section>
+
+  <section class="about-block">
+    <div class="section-header">
+      <h2 class="section-title">关注领域与技术栈</h2>
+    </div>
+    <div class="skills-wrap">
+      {skills.map((skill) => <span class="skill-pill">{skill}</span>)}
+    </div>
+  </section>
+
+  <section class="about-block">
+    <div class="section-header">
+      <h2 class="section-title">经历简述</h2>
+    </div>
+    <ol class="timeline">
+      {
+        timeline.map((item) => (
+          <li class="timeline-item">
+            <span class="timeline-period">{item.period}</span>
+            <h3 class="timeline-title">{item.title}</h3>
+            <p class="timeline-desc">{item.desc}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section class="about-block">
+    <div class="section-header">
+      <h2 class="section-title">保持联系</h2>
+    </div>
+    <div class="card contact-card">
+      <p class="contact-text">
+        如果你对我的文章、作品或潜在合作感兴趣，欢迎随时发邮件或通过以下方式联系我，也可以订阅本博客的 RSS。
+      </p>
+      <div class="contact-links">
+        {
+          SITE.socials.map((s) => (
+            <a
+              href={s.href}
+              target={s.href.startsWith('http') ? '_blank' : undefined}
+              rel={s.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+              class="chip"
+            >
+              {s.name}
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .about-block {
+    margin-bottom: 3rem;
+  }
+
+  .skills-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+  }
+
+  .skill-pill {
+    padding: 0.35rem 0.85rem;
+    font-size: 0.85rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+  }
+
+  .timeline {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0 1.25rem;
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+  }
+
+  .timeline-item {
+    position: relative;
+  }
+
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -1.52rem;
+    top: 0.45rem;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 4px var(--bg);
+  }
+
+  .timeline-period {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-bottom: 0.25rem;
+  }
+
+  .timeline-title {
+    margin: 0 0 0.35rem;
+    font-size: 1rem;
+    font-weight: 650;
+  }
+
+  .timeline-desc {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--text-secondary);
+    line-height: 1.7;
+  }
+
+  .contact-text {
+    margin: 0 0 1rem;
+    font-size: 0.93rem;
+    color: var(--text-secondary);
+  }
+
+  .contact-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+</style>

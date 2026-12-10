@@ -1,0 +1,138 @@
+---
+import { GISCUS } from '../config';
+
+const isConfigured = Boolean(GISCUS.enabled && GISCUS.repo && GISCUS.repoId && GISCUS.categoryId);
+---
+
+<section class="comments-section" aria-label="文章评论">
+  <div class="section-header">
+    <h2 class="section-title">评论交流</h2>
+    <span class="comments-provider">Powered by Giscus</span>
+  </div>
+
+  {
+    isConfigured ? (
+      <div
+        id="giscus-container"
+        data-repo={GISCUS.repo}
+        data-repo-id={GISCUS.repoId}
+        data-category={GISCUS.category}
+        data-category-id={GISCUS.categoryId}
+        data-mapping={GISCUS.mapping}
+        data-strict={GISCUS.strict}
+        data-reactions-enabled={GISCUS.reactionsEnabled}
+        data-emit-metadata={GISCUS.emitMetadata}
+        data-input-position={GISCUS.inputPosition}
+        data-lang={GISCUS.lang}
+      />
+    ) : (
+      <div class="giscus-placeholder card">
+        <p class="placeholder-title">Giscus 评论区已就绪，填入你的 GitHub 仓库参数即可启用</p>
+        <p class="placeholder-desc">
+          Giscus 基于 GitHub Discussions，无需数据库和后端，并已自动适配本博客的浅色 / 深色主题切换。
+        </p>
+        <ol class="placeholder-steps">
+          <li>在你的公开 GitHub 仓库中开启 <strong>Discussions</strong> 并安装 Giscus App。</li>
+          <li>
+            访问 <a href="https://giscus.app/zh-CN" target="_blank" rel="noopener noreferrer">giscus.app/zh-CN</a> 生成 <code>repoId</code> 和 <code>categoryId</code>。
+          </li>
+          <li>
+            打开 <code>src/config.ts</code>，将参数填入 <code>GISCUS</code> 并将 <code>enabled</code> 改为 <code>true</code>。
+          </li>
+        </ol>
+      </div>
+    )
+  }
+</section>
+
+{
+  isConfigured && (
+    <script is:inline>
+      (() => {
+        const container = document.getElementById('giscus-container');
+        if (!container) return;
+
+        const getGiscusTheme = () =>
+          document.documentElement.classList.contains('dark') ? 'dark_dimmed' : 'light';
+
+        const script = document.createElement('script');
+        script.src = 'https://giscus.app/client.js';
+        script.async = true;
+        script.crossOrigin = 'anonymous';
+        script.setAttribute('data-repo', container.dataset.repo || '');
+        script.setAttribute('data-repo-id', container.dataset.repoId || '');
+        script.setAttribute('data-category', container.dataset.category || '');
+        script.setAttribute('data-category-id', container.dataset.categoryId || '');
+        script.setAttribute('data-mapping', container.dataset.mapping || 'pathname');
+        script.setAttribute('data-strict', container.dataset.strict || '0');
+        script.setAttribute('data-reactions-enabled', container.dataset.reactionsEnabled || '1');
+        script.setAttribute('data-emit-metadata', container.dataset.emitMetadata || '0');
+        script.setAttribute('data-input-position', container.dataset.inputPosition || 'top');
+        script.setAttribute('data-theme', getGiscusTheme());
+        script.setAttribute('data-lang', container.dataset.lang || 'zh-CN');
+        container.appendChild(script);
+
+        window.addEventListener('theme-change', () => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe || !iframe.contentWindow) return;
+          iframe.contentWindow.postMessage(
+            { giscus: { setConfig: { theme: getGiscusTheme() } } },
+            'https://giscus.app'
+          );
+        });
+      })();
+    </script>
+  )
+}
+
+<style>
+  .comments-section {
+    margin-top: 3.5rem;
+  }
+
+  .comments-provider {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  .giscus-placeholder {
+    background: var(--bg-subtle);
+  }
+
+  .placeholder-title {
+    margin: 0 0 0.45rem;
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+
+  .placeholder-desc {
+    margin: 0 0 0.9rem;
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+  }
+
+  .placeholder-steps {
+    margin: 0;
+    padding-left: 1.25rem;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .placeholder-steps a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .placeholder-steps code {
+    font-family: var(--font-mono);
+    font-size: 0.82em;
+    background: var(--bg-elevated);
+    padding: 0.1rem 0.35rem;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+  }
+</style>

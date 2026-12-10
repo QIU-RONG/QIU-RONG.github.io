@@ -1,0 +1,168 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatDate } from '../../utils/readingTime';
+
+const allPosts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+
+const categoryMap = new Map<string, typeof allPosts>();
+const tagMap = new Map<string, number>();
+
+for (const post of allPosts) {
+  const cat = post.data.category;
+  categoryMap.set(cat, [...(categoryMap.get(cat) || []), post]);
+  for (const tag of post.data.tags) {
+    tagMap.set(tag, (tagMap.get(tag) || 0) + 1);
+  }
+}
+
+const categories = Array.from(categoryMap.entries()).sort((a, b) => b[1].length - a[1].length);
+const tags = Array.from(tagMap.entries()).sort((a, b) => b[1] - a[1]);
+---
+
+<BaseLayout title="分类与标签" description="按主题分类与标签索引浏览所有文章。">
+  <header class="page-header">
+    <h1 class="page-title">分类与标签</h1>
+    <p class="page-subtitle">
+      目前共有 {categories.length} 个分类、{tags.length} 个标签。点击任意分类或标签可跳转到筛选视图。
+    </p>
+  </header>
+
+  <section class="archive-section">
+    <div class="section-header">
+      <h2 class="section-title">主题分类</h2>
+    </div>
+
+    <div class="categories-grid">
+      {
+        categories.map(([cat, posts]) => (
+          <div class="card category-card">
+            <div class="category-head">
+              <a href={`/blog?category=${encodeURIComponent(cat)}`} class="category-name">
+                {cat}
+              </a>
+              <span class="badge">{posts.length} 篇</span>
+            </div>
+            <ul class="category-post-list">
+              {posts.slice(0, 3).map((post) => (
+                <li>
+                  <a href={`/blog/${post.id}`} class="category-post-link">
+                    <span class="cat-post-title">{post.data.title}</span>
+                    <time class="cat-post-date">{formatDate(post.data.pubDate)}</time>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="archive-section">
+    <div class="section-header">
+      <h2 class="section-title">全部标签</h2>
+    </div>
+
+    <div class="tags-wrap">
+      {
+        tags.map(([tag, count]) => (
+          <a href={`/blog?tag=${encodeURIComponent(tag)}`} class="chip">
+            <span>#{tag}</span>
+            <span class="count">{count}</span>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .archive-section {
+    margin-bottom: 3rem;
+  }
+
+  .categories-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .category-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+
+  .category-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-bottom: 0.65rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .category-name {
+    font-size: 1.05rem;
+    font-weight: 650;
+  }
+
+  .category-name:hover {
+    color: var(--accent);
+  }
+
+  .category-post-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .category-post-link {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    font-size: 0.88rem;
+  }
+
+  .cat-post-title {
+    color: var(--text-secondary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .category-post-link:hover .cat-post-title {
+    color: var(--accent);
+  }
+
+  .cat-post-date {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+  }
+
+  .tags-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .count {
+    font-size: 0.72rem;
+    opacity: 0.65;
+  }
+
+  @media (max-width: 640px) {
+    .categories-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

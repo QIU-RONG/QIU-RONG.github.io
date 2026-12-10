@@ -1,0 +1,279 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostCard from '../components/PostCard.astro';
+import { SITE } from '../config';
+import { PROJECTS } from '../data/projects';
+
+const allPosts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+
+const latestPosts = allPosts.slice(0, 5);
+const featuredProjects = PROJECTS.filter((p) => p.featured).slice(0, 2);
+
+const tagCountMap = new Map<string, number>();
+for (const post of allPosts) {
+  for (const tag of post.data.tags) {
+    tagCountMap.set(tag, (tagCountMap.get(tag) || 0) + 1);
+  }
+}
+const topTags = Array.from(tagCountMap.entries())
+  .sort((a, b) => b[1] - a[1])
+  .slice(0, 10);
+---
+
+<BaseLayout>
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-status">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span>{SITE.role} · {SITE.location}</span>
+    </div>
+    <h1 class="hero-title">你好，我是{SITE.author}。</h1>
+    <p class="hero-desc">
+      {SITE.description}在这里记录工程实践、界面设计细节，以及慢下来之后的思考。
+    </p>
+    <div class="hero-actions">
+      <a href="/blog" class="btn-primary">浏览全部文章</a>
+      <a href="/about" class="btn-secondary">关于我</a>
+      <a href="/rss.xml" class="btn-ghost">RSS 订阅</a>
+    </div>
+  </section>
+
+  <!-- Latest Posts -->
+  <section class="home-section">
+    <div class="section-header">
+      <h2 class="section-title">最新文章</h2>
+      <a href="/blog" class="section-link">查看全部 ({allPosts.length}) →</a>
+    </div>
+
+    <div class="posts-list">
+      {
+        latestPosts.map((post) => (
+          <PostCard
+            slug={post.id}
+            title={post.data.title}
+            description={post.data.description}
+            pubDate={post.data.pubDate}
+            category={post.data.category}
+            tags={post.data.tags}
+            body={post.body}
+          />
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- Featured Projects -->
+  <section class="home-section">
+    <div class="section-header">
+      <h2 class="section-title">精选作品</h2>
+      <a href="/projects" class="section-link">全部作品 →</a>
+    </div>
+
+    <div class="projects-grid">
+      {
+        featuredProjects.map((project) => (
+          <a href="/projects" class="card project-mini">
+            <div class="project-mini-top">
+              <h3 class="project-mini-title">{project.title}</h3>
+              <span class="badge">{project.status}</span>
+            </div>
+            <p class="project-mini-tagline">{project.tagline}</p>
+            <div class="project-mini-stack">
+              {project.stack.slice(0, 3).map((tech) => (
+                <span class="stack-item">{tech}</span>
+              ))}
+            </div>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- Popular Tags -->
+  {
+    topTags.length > 0 && (
+      <section class="home-section">
+        <div class="section-header">
+          <h2 class="section-title">常用标签</h2>
+          <a href="/categories" class="section-link">分类归档 →</a>
+        </div>
+        <div class="tags-cloud">
+          {topTags.map(([tag, count]) => (
+            <a href={`/blog?tag=${encodeURIComponent(tag)}`} class="chip">
+              <span>#{tag}</span>
+              <span class="chip-count">{count}</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .hero {
+    padding-top: 0.75rem;
+    padding-bottom: 3.5rem;
+  }
+
+  .hero-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.28rem 0.75rem;
+    border-radius: var(--radius-full);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    margin-bottom: 1.25rem;
+  }
+
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #22c55e;
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
+  }
+
+  .hero-title {
+    margin: 0 0 0.9rem;
+    font-size: clamp(2rem, 4.5vw, 2.75rem);
+    font-weight: 750;
+    letter-spacing: -0.035em;
+    line-height: 1.2;
+  }
+
+  .hero-desc {
+    margin: 0 0 1.75rem;
+    max-width: 58ch;
+    font-size: 1.05rem;
+    color: var(--text-secondary);
+    line-height: 1.8;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .btn-primary,
+  .btn-secondary,
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.55rem 1.1rem;
+    font-size: 0.9rem;
+    font-weight: 550;
+    border-radius: var(--radius-sm);
+    transition: all var(--transition);
+  }
+
+  .btn-primary {
+    background: var(--text);
+    color: var(--bg);
+    border: 1px solid var(--text);
+  }
+
+  .btn-primary:hover {
+    opacity: 0.88;
+  }
+
+  .btn-secondary {
+    background: var(--bg-elevated);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--border-strong);
+    background: var(--bg-subtle);
+  }
+
+  .btn-ghost {
+    color: var(--text-secondary);
+    padding-inline: 0.75rem;
+  }
+
+  .btn-ghost:hover {
+    color: var(--accent);
+  }
+
+  .home-section {
+    margin-top: 3rem;
+  }
+
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .project-mini {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .project-mini:hover {
+    transform: translateY(-2px);
+  }
+
+  .project-mini-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .project-mini-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 650;
+  }
+
+  .project-mini-tagline {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
+  .project-mini-stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-top: auto;
+    padding-top: 0.35rem;
+  }
+
+  .stack-item {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text-muted);
+  }
+
+  .tags-cloud {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .chip-count {
+    font-size: 0.72rem;
+    opacity: 0.65;
+  }
+
+  @media (max-width: 640px) {
+    .projects-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
