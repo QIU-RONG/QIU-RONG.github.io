@@ -180,9 +180,66 @@ export function slugifyFilename(input: string): string {
   const clean = input
     .trim()
     .toLowerCase()
-    .replace(/\.md$/i, '')
+    .replace(/\.(md|mdx|markdown|txt)$/i, '')
     .replace(/[^a-z0-9\u4e00-\u9fff-]+/g, '-')
     .replace(/-+/g, '-')
     .replace(/^-|-$/g, '');
   return clean || `post-${Date.now()}`;
+}
+
+export function parseImportedArticleFile(
+  filename: string,
+  rawText: string
+): { slug: string; frontmatter: PostFrontmatter; body: string } {
+  const normalized = rawText.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n');
+  const baseName = filename.replace(/\.(md|mdx|markdown|txt)$/i, '').trim();
+  const slug = slugifyFilename(baseName);
+
+  // If file already has YAML frontmatter, parse it directly
+  if (/^---\n[\s\S]*?\n---\n?/.test(normalized)) {
+    const parsed = parseMarkdownPost(normalized);
+    if (!parsed.frontmatter.title || parsed.frontmatter.title === '未命名文章') {
+      parsed.frontmatter.title = baseName || '未命名文章';
+    }
+    return {
+      slug,
+      frontmatter: parsed.frontmatter,
+      body: parsed.body,
+    };
+  }
+
+  // Otherwise auto-extract first H1 heading as title and first paragraph as description
+  let title = baseName || '未命名文章';
+  let body = normalized.trimStart();
+
+  const h1Match = body.match(/^#\s+(.+?)\s*(?:\n+|$)/);
+  if (h1Match) {
+    title = h1Match[1].trim();
+    body = body.slice(h1Match[0].length).trimStart();
+  }
+
+  const plainExcerpt = body
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/^#{1,6}\s+.*$/gm, '')
+    .replace(/[>*_`~-]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  const description = plainExcerpt.slice(0, 110) + (plainExcerpt.length > 110 ? '…' : '');
+
+  return {
+    slug,
+    frontmatter: {
+      title,
+      description,
+      pubDate: todayString(),
+      category: '随笔',
+      tags: [],
+      featured: false,
+      draft: false,
+    },
+    body,
+  };
 }

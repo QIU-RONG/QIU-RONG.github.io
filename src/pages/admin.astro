@@ -162,11 +162,21 @@ import { SITE } from '../config';
 
       <!-- TAB 1: POSTS -->
       <section class="tab-panel posts-panel" data-tab-panel="posts">
-        <aside class="posts-sidebar">
+        <aside class="posts-sidebar" id="posts-sidebar">
           <div class="sidebar-top">
             <div class="sidebar-head">
               <span class="sidebar-title">全部文章 <small id="admin-posts-count"></small></span>
-              <button type="button" id="new-post-btn" class="btn-accent-sm">+ 新建文章</button>
+              <div class="sidebar-head-actions">
+                <button type="button" id="import-post-btn" class="btn-subtle-sm" title="导入本地 .md / .txt 文章（支持多选或拖拽到左侧栏）">导入</button>
+                <button type="button" id="new-post-btn" class="btn-accent-sm">+ 新建</button>
+                <input
+                  type="file"
+                  id="import-post-input"
+                  accept=".md,.mdx,.markdown,.txt,text/markdown,text/plain"
+                  multiple
+                  hidden
+                />
+              </div>
             </div>
             <input
               type="search"
@@ -830,6 +840,35 @@ import { SITE } from '../config';
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 0.4rem;
+  }
+
+  .sidebar-head-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .btn-subtle-sm {
+    padding: 0.3rem 0.65rem;
+    border-radius: var(--radius-full);
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text-secondary);
+    font-size: 0.76rem;
+    font-weight: 500;
+  }
+
+  .btn-subtle-sm:hover {
+    color: var(--text);
+    border-color: var(--border-strong);
+    background: var(--bg-subtle);
+  }
+
+  .posts-sidebar.drag-over {
+    outline: 2px dashed var(--accent);
+    outline-offset: -4px;
+    background: var(--accent-soft);
   }
 
   .sidebar-title {

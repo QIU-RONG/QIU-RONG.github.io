@@ -2,6 +2,7 @@ import { marked } from 'marked';
 import { GitHubClient, type DeployRunInfo } from './github';
 import {
   parseMarkdownPost,
+  parseImportedArticleFile,
   serializeMarkdownPost,
   sanitizePreviewHtml,
   slugifyFilename,
@@ -114,8 +115,11 @@ export function initAdminApp() {
   const toastContainer = document.getElementById('admin-toasts') as HTMLElement;
 
   // Posts elements
+  const postsSidebarEl = document.getElementById('posts-sidebar') as HTMLElement;
   const postSearchInput = document.getElementById('post-search-input') as HTMLInputElement;
   const postFilterBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-post-filter]'));
+  const importPostBtn = document.getElementById('import-post-btn') as HTMLButtonElement;
+  const importPostInput = document.getElementById('import-post-input') as HTMLInputElement;
   const newPostBtn = document.getElementById('new-post-btn') as HTMLButtonElement;
   const postsListEl = document.getElementById('admin-posts-list') as HTMLElement;
   const postCountEl = document.getElementById('admin-posts-count') as HTMLElement;
@@ -890,7 +894,130 @@ export function initAdminApp() {
     });
   });
 
+  function ensureUniqueSlug(baseSlug: string): string {
+    const existing = new Set(posts.map((p) => p.id));
+    if (!existing.has(baseSlug)) return baseSlug;
+    let suffix = 2;
+    while (existing.has(`${baseSlug}-${suffix}`)) suffix += 1;
+    return `${baseSlug}-${suffix}`;
+  }
+
+  async function handleImportPostFiles(fileList: FileList | File[]) {
+    const files = Array.from(fileList).filter((f) =>
+      /\.(md|mdx|markdown|txt)$/i.test(f.name) || f.type.startsWith('text/')
+    );
+
+    if (files.length === 0) {
+      showToast('请选择 .md、.mdx、.markdown 或 .txt 文章文件', 'error');
+      return;
+    }
+
+    // Single file: load straight into the split editor for preview & one-click publish
+    if (files.length === 1) {
+      try {
+        const file = files[0];
+        const text = await file.text();
+        const parsed = parseImportedArticleFile(file.name, text);
+        const slug = ensureUniqueSlug(parsed.slug);
+
+        const importedItem: AdminPostItem = {
+          id: slug,
+          path: `src/content/blog/${slug}.md`,
+          sha: '',
+          isNew: true,
+          frontmatter: parsed.frontmatter,
+          body: parsed.body,
+        };
+
+        posts = [importedItem, ...posts];
+        selectPost(importedItem);
+        fmSlug.dataset.manual = '1';
+        showToast(`已导入「${parsed.frontmatter.title}」，确认无误后点击右上角「保存并发布」`, 'success');
+      } catch (err) {
+        showToast(`读取文件失败：${(err as Error).message}`, 'error');
+      }
+      return;
+    }
+
+    // Multiple files: batch import directly to GitHub
+    if (!client) return;
+    const publishDirectly = window.confirm(
+      `已选择 ${files.length} 篇文章准备批量导入。\n\n点击「确定」：直接发布上线\n点击「取消」：全部先导入为草稿（之后可逐篇编辑发布）`
+    );
+
+    let successCount = 0;
+    let firstImported: AdminPostItem | null = null;
+    importPostBtn.disabled = true;
+    showToast(`正在批量导入 ${files.length} 篇文章...`, 'info');
+
+    try {
+      for (const file of files) {
+        const text = await file.text();
+        const parsed = parseImportedArticleFile(file.name, text);
+        if (!publishDirectly) parsed.frontmatter.draft = true;
+
+        const slug = ensureUniqueSlug(parsed.slug);
+        const path = `src/content/blog/${slug}.md`;
+        const markdown = serializeMarkdownPost(parsed.frontmatter, parsed.body);
+
+        const res = await client.saveTextFile(
+          path,
+          markdown,
+          `post: import ${parsed.frontmatter.title}`
+        );
+
+        const item: AdminPostItem = {
+          id: slug,
+          path,
+          sha: res.sha,
+          isNew: false,
+          frontmatter: parsed.frontmatter,
+          body: parsed.body,
+        };
+        posts = [item, ...posts];
+        if (!firstImported) firstImported = item;
+        successCount += 1;
+      }
+
+      if (firstImported) selectPost(firstImported);
+      renderPostsList();
+      showToast(
+        `批量导入完成：成功导入 ${successCount} 篇文章${publishDirectly ? '并触发上线' : '（已存为草稿）'}`,
+        'success'
+      );
+      startDeployPolling();
+    } catch (err) {
+      showToast(`批量导入中断（已完成 ${successCount}/${files.length}）：${(err as Error).message}`, 'error');
+    } finally {
+      importPostBtn.disabled = false;
+    }
+  }
+
   newPostBtn.addEventListener('click', createNewPost);
+  importPostBtn.addEventListener('click', () => importPostInput.click());
+  importPostInput.addEventListener('change', () => {
+    if (importPostInput.files?.length) {
+      handleImportPostFiles(importPostInput.files);
+    }
+    importPostInput.value = '';
+  });
+
+  postsSidebarEl.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    postsSidebarEl.classList.add('drag-over');
+  });
+
+  postsSidebarEl.addEventListener('dragleave', () => {
+    postsSidebarEl.classList.remove('drag-over');
+  });
+
+  postsSidebarEl.addEventListener('drop', (e) => {
+    e.preventDefault();
+    postsSidebarEl.classList.remove('drag-over');
+    if (e.dataTransfer?.files?.length) {
+      handleImportPostFiles(e.dataTransfer.files);
+    }
+  });
   saveDraftBtn.addEventListener('click', () => saveActivePost(true));
   publishPostBtn.addEventListener('click', () => saveActivePost(false));
   deletePostBtn.addEventListener('click', deleteActivePost);
