@@ -1,0 +1,91 @@
+---
+interface Props {
+  size?: number;
+}
+
+const { size = 34 } = Astro.props;
+---
+
+<span class="brand-logo" style={`width:${size}px;height:${size}px;`} aria-hidden="true">
+  <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- Refined container frame -->
+    <rect
+      x="1.25"
+      y="1.25"
+      width="33.5"
+      height="33.5"
+      rx="10"
+      class="logo-bg"
+      stroke-width="1.25"
+    />
+    <!-- Subtle orbital horizon ring -->
+    <circle
+      cx="18"
+      cy="18"
+      r="11.2"
+      class="logo-orbit"
+      stroke-width="1"
+      stroke-dasharray="22 8"
+    />
+    <!-- 4-point editorial light star -->
+    <path
+      class="logo-star"
+      d="M18 7.5C18.55 15.1 20.9 17.45 28.5 18C20.9 18.55 18.55 20.9 18 28.5C17.45 20.9 15.1 18.55 7.5 18C15.1 17.45 17.45 15.1 18 7.5Z"
+    />
+    <!-- Warm terracotta sun focal point -->
+    <circle cx="25.6" cy="10.4" r="2.2" class="logo-dot" />
+  </svg>
+</span>
+
+<style>
+  .brand-logo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .brand-logo svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .logo-bg {
+    fill: var(--text);
+    stroke: var(--border-strong);
+    transition: fill var(--transition), stroke var(--transition);
+  }
+
+  .logo-orbit {
+    stroke: var(--bg);
+    stroke-opacity: 0.28;
+    transform-origin: 18px 18px;
+    transition: transform 520ms var(--ease-out), stroke-opacity var(--transition);
+  }
+
+  .logo-star {
+    fill: var(--bg);
+    transform-origin: 18px 18px;
+    transition: transform 520ms var(--ease-out);
+  }
+
+  .logo-dot {
+    fill: var(--accent);
+    transform-origin: 25.6px 10.4px;
+    transition: transform 360ms var(--ease-out);
+  }
+
+  :global(.brand:hover) .logo-star {
+    transform: rotate(45deg) scale(0.92);
+  }
+
+  :global(.brand:hover) .logo-orbit {
+    transform: rotate(-30deg);
+    stroke-opacity: 0.55;
+  }
+
+  :global(.brand:hover) .logo-dot {
+    transform: scale(1.22);
+  }
+</style>

@@ -1,5 +1,6 @@
 ---
 import { SITE } from '../config';
+import BrandLogo from './BrandLogo.astro';
 
 const year = new Date().getFullYear();
 ---
@@ -7,7 +8,10 @@ const year = new Date().getFullYear();
 <footer class="site-footer">
   <div class="container footer-inner">
     <div class="footer-brand">
-      <div class="footer-title">{SITE.title}</div>
+      <a href="/" class="footer-brand-row">
+        <BrandLogo size={24} />
+        <span class="footer-title">{SITE.title}</span>
+      </a>
       <p class="footer-tagline">{SITE.subtitle}</p>
     </div>
 
@@ -53,11 +57,17 @@ const year = new Date().getFullYear();
     gap: 1.5rem;
   }
 
+  .footer-brand-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin-bottom: 0.35rem;
+  }
+
   .footer-title {
     font-family: var(--font-serif);
     font-size: 1.1rem;
     font-weight: 600;
-    margin-bottom: 0.25rem;
   }
 
   .footer-tagline {
