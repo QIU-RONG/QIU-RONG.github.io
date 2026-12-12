@@ -12,6 +12,7 @@ export async function GET(context: APIContext) {
     title: SITE.title,
     description: SITE.description,
     site: context.site ?? SITE.siteUrl,
+    stylesheet: '/rss/styles.xsl',
     items: posts.map((post) => ({
       title: post.data.title,
       pubDate: post.data.pubDate,
