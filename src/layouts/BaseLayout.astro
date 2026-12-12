@@ -34,6 +34,14 @@ const pageTitle = title ? `${title} · ${SITE.title}` : `${SITE.title} — ${SIT
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
 
+    <!-- Editorial Typography: Newsreader + Noto Serif SC + Inter + JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&family=Noto+Serif+SC:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
     <!-- Anti-FOUC Theme Initialization -->
     <script is:inline>
       (() => {
@@ -46,6 +54,8 @@ const pageTitle = title ? `${title} · ${SITE.title}` : `${SITE.title} — ${SIT
     </script>
   </head>
   <body>
+    <div class="ambient-glow" aria-hidden="true"></div>
+    <div class="paper-grain" aria-hidden="true"></div>
     <Header />
     <main class="site-main">
       <div class={wide ? 'container-wide' : 'container'}>

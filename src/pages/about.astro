@@ -33,14 +33,15 @@ const timeline = [
 ---
 
 <BaseLayout title="关于我" description={`关于 ${SITE.author} 以及这个个人博客的故事。`}>
-  <header class="page-header">
+  <header class="page-header reveal">
+    <span class="page-kicker">COLOPHON &amp; BIO</span>
     <h1 class="page-title">关于我</h1>
     <p class="page-subtitle">
       你好，我是 {SITE.author}，现居{SITE.location}，一名热爱清晰排版与克制设计的{SITE.role}。
     </p>
   </header>
 
-  <section class="about-block prose">
+  <section class="about-block prose reveal reveal-delay-1">
     <h2>为什么写博客</h2>
     <p>
       在信息流越来越快的时代，我更希望拥有一块属于自己的安静角落——不受算法分发左右，用纯文本
@@ -160,8 +161,9 @@ const timeline = [
 
   .timeline-title {
     margin: 0 0 0.35rem;
-    font-size: 1rem;
-    font-weight: 650;
+    font-family: var(--font-serif);
+    font-size: 1.08rem;
+    font-weight: 600;
   }
 
   .timeline-desc {

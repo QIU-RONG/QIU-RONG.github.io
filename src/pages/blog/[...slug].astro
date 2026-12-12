@@ -31,18 +31,18 @@ const { words, minutes } = estimateReadingTime(post.body || '');
 
   <div class="article-shell">
     <article class="article-main">
-      <a href="/blog" class="back-link">← 返回文章列表</a>
+      <a href="/blog" class="back-link">← 返回全部文章</a>
 
-      <header class="article-header">
+      <header class="article-header reveal">
         <div class="article-meta">
           <a href={`/blog?category=${encodeURIComponent(post.data.category)}`} class="badge badge-accent">
             {post.data.category}
           </a>
           <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
-          <span>·</span>
+          <span aria-hidden="true">·</span>
           <span>约 {words} 字</span>
-          <span>·</span>
-          <span>预计阅读 {minutes} 分钟</span>
+          <span aria-hidden="true">·</span>
+          <span>预计 {minutes} 分钟</span>
         </div>
 
         <h1 class="article-title">{post.data.title}</h1>
@@ -61,7 +61,7 @@ const { words, minutes } = estimateReadingTime(post.body || '');
         }
       </header>
 
-      <div class="prose" id="article-content">
+      <div class="prose reveal reveal-delay-1" id="article-content">
         <Content />
       </div>
 
@@ -120,13 +120,24 @@ const { words, minutes } = estimateReadingTime(post.body || '');
       updateProgress();
     }
 
-    // 2. Copy code buttons on all code blocks
+    // 2. Editorial code block header bar + Copy button
     const codeBlocks = document.querySelectorAll('#article-content pre.astro-code');
     codeBlocks.forEach((pre) => {
+      const lang = pre.getAttribute('data-language') || 'code';
+
       const wrapper = document.createElement('div');
       wrapper.className = 'code-block-wrapper';
-      pre.parentNode?.insertBefore(wrapper, pre);
-      wrapper.appendChild(pre);
+
+      const headerBar = document.createElement('div');
+      headerBar.className = 'code-block-bar';
+      headerBar.innerHTML = `
+        <span class="code-block-meta">
+          <span class="code-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span class="code-lang"></span>
+        </span>
+      `;
+      const langEl = headerBar.querySelector('.code-lang');
+      if (langEl) langEl.textContent = lang;
 
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -146,7 +157,11 @@ const { words, minutes } = estimateReadingTime(post.body || '');
           btn.textContent = '复制失败';
         }
       });
-      wrapper.appendChild(btn);
+
+      headerBar.appendChild(btn);
+      pre.parentNode?.insertBefore(wrapper, pre);
+      wrapper.appendChild(headerBar);
+      wrapper.appendChild(pre);
     });
   })();
 </script>
@@ -157,9 +172,10 @@ const { words, minutes } = estimateReadingTime(post.body || '');
     top: 0;
     left: 0;
     z-index: 60;
-    height: 2.5px;
+    height: 3px;
     width: 0;
-    background: var(--accent);
+    background: linear-gradient(90deg, var(--accent), var(--accent-hover));
+    box-shadow: 0 0 10px var(--accent-glow);
     transition: width 80ms linear;
   }
 
@@ -167,7 +183,7 @@ const { words, minutes } = estimateReadingTime(post.body || '');
     display: flex;
     align-items: flex-start;
     justify-content: center;
-    gap: 3rem;
+    gap: 3.25rem;
   }
 
   .article-main {
@@ -179,18 +195,20 @@ const { words, minutes } = estimateReadingTime(post.body || '');
   .back-link {
     display: inline-flex;
     align-items: center;
-    font-size: 0.875rem;
+    font-size: 0.85rem;
+    font-weight: 500;
     color: var(--text-muted);
-    margin-bottom: 1.75rem;
+    margin-bottom: 1.85rem;
   }
 
   .back-link:hover {
     color: var(--accent);
+    transform: translateX(-2px);
   }
 
   .article-header {
-    margin-bottom: 2.5rem;
-    padding-bottom: 1.75rem;
+    margin-bottom: 2.75rem;
+    padding-bottom: 2rem;
     border-bottom: 1px solid var(--border);
   }
 
@@ -198,26 +216,28 @@ const { words, minutes } = estimateReadingTime(post.body || '');
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.5rem;
-    font-size: 0.82rem;
+    gap: 0.55rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
     color: var(--text-muted);
     font-variant-numeric: tabular-nums;
-    margin-bottom: 1rem;
+    margin-bottom: 1.15rem;
   }
 
   .article-title {
-    margin: 0 0 0.8rem;
-    font-size: clamp(1.75rem, 3.6vw, 2.35rem);
-    font-weight: 750;
-    letter-spacing: -0.03em;
+    margin: 0 0 0.9rem;
+    font-family: var(--font-serif);
+    font-size: clamp(1.9rem, 4vw, 2.55rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
     line-height: 1.28;
   }
 
   .article-desc {
-    margin: 0 0 1.25rem;
-    font-size: 1.02rem;
+    margin: 0 0 1.35rem;
+    font-size: 1.04rem;
     color: var(--text-secondary);
-    line-height: 1.7;
+    line-height: 1.75;
   }
 
   .article-tags {
@@ -227,25 +247,30 @@ const { words, minutes } = estimateReadingTime(post.body || '');
   }
 
   .updated-note {
-    margin-top: 2.25rem;
-    font-size: 0.82rem;
+    margin-top: 2.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
     color: var(--text-muted);
   }
 
   .post-nav {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem;
-    margin-top: 2.5rem;
-    padding-top: 2rem;
+    gap: 1.1rem;
+    margin-top: 2.75rem;
+    padding-top: 2.25rem;
     border-top: 1px solid var(--border);
   }
 
   .post-nav-card {
     display: flex;
     flex-direction: column;
-    gap: 0.35rem;
-    padding: 1rem 1.15rem;
+    gap: 0.4rem;
+    padding: 1.15rem 1.3rem;
+  }
+
+  .post-nav-card:hover {
+    transform: translateY(-2px);
   }
 
   .post-nav-card.next {
@@ -253,12 +278,14 @@ const { words, minutes } = estimateReadingTime(post.body || '');
   }
 
   .post-nav-label {
-    font-size: 0.78rem;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
     color: var(--text-muted);
   }
 
   .post-nav-title {
-    font-size: 0.92rem;
+    font-family: var(--font-serif);
+    font-size: 1rem;
     font-weight: 600;
     line-height: 1.45;
   }

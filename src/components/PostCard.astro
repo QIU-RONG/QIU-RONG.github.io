@@ -10,10 +10,22 @@ interface Props {
   tags: string[];
   body?: string;
   compact?: boolean;
+  index?: number;
 }
 
-const { slug, title, description, pubDate, category, tags, body = '', compact = false } = Astro.props;
+const {
+  slug,
+  title,
+  description,
+  pubDate,
+  category,
+  tags,
+  body = '',
+  compact = false,
+  index,
+} = Astro.props;
 const { minutes } = estimateReadingTime(body);
+const formattedIndex = typeof index === 'number' ? String(index + 1).padStart(2, '0') : null;
 ---
 
 <article
@@ -22,27 +34,34 @@ const { minutes } = estimateReadingTime(body);
   data-tags={tags.join(',')}
 >
   <a href={`/blog/${slug}`} class="post-card-link">
-    <div class="post-meta">
-      <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
-      <span class="sep">·</span>
-      <span class="post-category">{category}</span>
-      <span class="sep">·</span>
-      <span>约 {minutes} 分钟阅读</span>
+    {formattedIndex && <span class="post-index" aria-hidden="true">{formattedIndex}</span>}
+
+    <div class="post-body">
+      <div class="post-meta">
+        <span class="post-category">{category}</span>
+        <span class="sep" aria-hidden="true">/</span>
+        <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
+        <span class="sep" aria-hidden="true">·</span>
+        <span>{minutes} min read</span>
+      </div>
+
+      <div class="post-title-row">
+        <h3 class="post-title">{title}</h3>
+        <span class="post-arrow" aria-hidden="true">↗</span>
+      </div>
+
+      {!compact && <p class="post-desc">{description}</p>}
+
+      {
+        tags.length > 0 && (
+          <div class="post-tags">
+            {tags.map((tag) => (
+              <span class="tag-pill">#{tag}</span>
+            ))}
+          </div>
+        )
+      }
     </div>
-
-    <h3 class="post-title">{title}</h3>
-
-    {!compact && <p class="post-desc">{description}</p>}
-
-    {
-      tags.length > 0 && (
-        <div class="post-tags">
-          {tags.map((tag) => (
-            <span class="tag-pill">#{tag}</span>
-          ))}
-        </div>
-      )
-    }
   </a>
 </article>
 
@@ -56,19 +75,43 @@ const { minutes } = estimateReadingTime(body);
   }
 
   .post-card-link {
-    display: block;
-    padding: 1.35rem 0.75rem;
-    margin-inline: -0.75rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 1.25rem;
+    padding: 1.5rem 1rem;
+    margin-inline: -1rem;
     border-radius: var(--radius-md);
-    transition: background-color var(--transition);
-  }
-
-  .post-card.compact .post-card-link {
-    padding-block: 1rem;
+    border: 1px solid transparent;
+    transition:
+      background-color var(--transition),
+      border-color var(--transition),
+      transform var(--transition);
   }
 
   .post-card-link:hover {
-    background: var(--bg-subtle);
+    background: var(--bg-elevated);
+    border-color: var(--border);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .post-index {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    padding-top: 0.15rem;
+    min-width: 1.65rem;
+    font-variant-numeric: tabular-nums;
+    transition: color var(--transition);
+  }
+
+  .post-card-link:hover .post-index {
+    color: var(--accent);
+  }
+
+  .post-body {
+    flex: 1;
+    min-width: 0;
   }
 
   .post-meta {
@@ -76,36 +119,63 @@ const { minutes } = estimateReadingTime(body);
     flex-wrap: wrap;
     align-items: center;
     gap: 0.45rem;
-    font-size: 0.8rem;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
     color: var(--text-muted);
     font-variant-numeric: tabular-nums;
-    margin-bottom: 0.4rem;
+    margin-bottom: 0.45rem;
   }
 
   .post-category {
     color: var(--accent);
-    font-weight: 500;
+    font-family: var(--font-sans);
+    font-weight: 600;
+    font-size: 0.76rem;
+  }
+
+  .post-title-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
   }
 
   .post-title {
-    margin: 0 0 0.45rem;
-    font-size: 1.15rem;
-    font-weight: 650;
+    margin: 0 0 0.5rem;
+    font-family: var(--font-serif);
+    font-size: 1.28rem;
+    font-weight: 600;
     letter-spacing: -0.015em;
     line-height: 1.4;
     color: var(--text);
     transition: color var(--transition);
   }
 
+  .post-arrow {
+    font-size: 1rem;
+    color: var(--text-muted);
+    opacity: 0;
+    transform: translate(-4px, 4px);
+    transition: all var(--transition);
+    flex-shrink: 0;
+    padding-top: 0.2rem;
+  }
+
   .post-card-link:hover .post-title {
     color: var(--accent);
   }
 
+  .post-card-link:hover .post-arrow {
+    opacity: 1;
+    color: var(--accent);
+    transform: translate(0, 0);
+  }
+
   .post-desc {
-    margin: 0 0 0.75rem;
+    margin: 0 0 0.85rem;
     font-size: 0.93rem;
     color: var(--text-secondary);
-    line-height: 1.65;
+    line-height: 1.72;
   }
 
   .post-tags {
@@ -115,11 +185,31 @@ const { minutes } = estimateReadingTime(body);
   }
 
   .tag-pill {
-    font-size: 0.75rem;
+    font-size: 0.73rem;
     color: var(--text-muted);
-    background: var(--bg-elevated);
-    border: 1px solid var(--border);
-    padding: 0.1rem 0.5rem;
+    background: var(--bg-subtle);
+    padding: 0.14rem 0.56rem;
     border-radius: var(--radius-full);
+    transition: color var(--transition), background-color var(--transition);
+  }
+
+  .post-card-link:hover .tag-pill {
+    color: var(--text-secondary);
+  }
+
+  @media (max-width: 600px) {
+    .post-card-link {
+      gap: 0.75rem;
+      padding: 1.25rem 0.75rem;
+      margin-inline: -0.75rem;
+    }
+
+    .post-index {
+      display: none;
+    }
+
+    .post-arrow {
+      display: none;
+    }
   }
 </style>

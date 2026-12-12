@@ -6,14 +6,15 @@ const statuses = ['全部', '已上线', '开源', '进行中'];
 ---
 
 <BaseLayout title="作品集" description="个人独立开发与开源项目合集。">
-  <header class="page-header">
+  <header class="page-header reveal">
+    <span class="page-kicker">SELECTED WORKS</span>
     <h1 class="page-title">作品集</h1>
     <p class="page-subtitle">
       这里收录了我平时构建的个人工具、开源项目与界面实验，注重轻量、清晰与长期可维护性。
     </p>
   </header>
 
-  <div class="status-filter" id="project-status-filter">
+  <div class="status-filter reveal reveal-delay-1" id="project-status-filter">
     {
       statuses.map((status, idx) => (
         <button
@@ -27,38 +28,75 @@ const statuses = ['全部', '已上线', '开源', '进行中'];
     }
   </div>
 
-  <section class="projects-grid" id="projects-grid">
+  <section class="projects-grid reveal reveal-delay-2" id="projects-grid">
     {
-      PROJECTS.map((project) => (
+      PROJECTS.map((project, idx) => (
         <article class="card project-card" data-project-status={project.status}>
-          <div class="project-top">
-            <span class="project-year">{project.year}</span>
-            <span class:list={['badge', { 'badge-accent': project.status === '已上线' }]}>
-              {project.status}
-            </span>
+          <div class="project-visual" aria-hidden="true">
+            {idx % 4 === 0 && (
+              <svg viewBox="0 0 360 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M0 78 Q 90 26, 180 58 T 360 36" stroke="currentColor" stroke-opacity="0.22" stroke-width="1.2" />
+                <path d="M0 92 Q 110 46, 210 72 T 360 54" stroke="var(--accent)" stroke-opacity="0.5" stroke-width="1.2" />
+                <circle cx="272" cy="44" r="20" stroke="currentColor" stroke-opacity="0.16" />
+                <circle cx="272" cy="44" r="4.5" fill="var(--accent)" fill-opacity="0.8" />
+              </svg>
+            )}
+            {idx % 4 === 1 && (
+              <svg viewBox="0 0 360 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="30" y="22" width="110" height="66" rx="9" stroke="currentColor" stroke-opacity="0.2" />
+                <rect x="158" y="22" width="76" height="66" rx="9" stroke="var(--accent)" stroke-opacity="0.48" />
+                <rect x="252" y="22" width="78" height="28" rx="7" stroke="currentColor" stroke-opacity="0.2" />
+                <rect x="252" y="60" width="78" height="28" rx="7" stroke="currentColor" stroke-opacity="0.2" />
+              </svg>
+            )}
+            {idx % 4 === 2 && (
+              <svg viewBox="0 0 360 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="180" cy="55" r="34" stroke="currentColor" stroke-opacity="0.18" />
+                <circle cx="180" cy="55" r="22" stroke="var(--accent)" stroke-opacity="0.48" stroke-dasharray="4 4" />
+                <line x1="180" y1="55" x2="196" y2="41" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" />
+                <circle cx="180" cy="55" r="3" fill="var(--accent)" />
+              </svg>
+            )}
+            {idx % 4 === 3 && (
+              <svg viewBox="0 0 360 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <line x1="36" y1="34" x2="220" y2="34" stroke="currentColor" stroke-opacity="0.22" stroke-width="1.5" />
+                <line x1="36" y1="56" x2="290" y2="56" stroke="var(--accent)" stroke-opacity="0.45" stroke-width="1.5" />
+                <line x1="36" y1="78" x2="180" y2="78" stroke="currentColor" stroke-opacity="0.22" stroke-width="1.5" />
+                <circle cx="312" cy="56" r="10" stroke="var(--accent)" stroke-opacity="0.5" />
+              </svg>
+            )}
           </div>
 
-          <h2 class="project-title">{project.title}</h2>
-          <p class="project-tagline">{project.tagline}</p>
-          <p class="project-desc">{project.description}</p>
+          <div class="project-content">
+            <div class="project-top">
+              <span class="project-year">{project.year}</span>
+              <span class:list={['badge', { 'badge-accent': project.status === '已上线' }]}>
+                {project.status}
+              </span>
+            </div>
 
-          <div class="project-stack">
-            {project.stack.map((tech) => (
-              <span class="stack-pill">{tech}</span>
-            ))}
-          </div>
+            <h2 class="project-title">{project.title}</h2>
+            <p class="project-tagline">{project.tagline}</p>
+            <p class="project-desc">{project.description}</p>
 
-          <div class="project-links">
-            {project.demoUrl && (
-              <a href={project.demoUrl} target="_blank" rel="noopener noreferrer" class="project-link">
-                在线预览 ↗
-              </a>
-            )}
-            {project.repoUrl && (
-              <a href={project.repoUrl} target="_blank" rel="noopener noreferrer" class="project-link">
-                源码仓库 ↗
-              </a>
-            )}
+            <div class="project-stack">
+              {project.stack.map((tech) => (
+                <span class="stack-pill">{tech}</span>
+              ))}
+            </div>
+
+            <div class="project-links">
+              {project.demoUrl && (
+                <a href={project.demoUrl} target="_blank" rel="noopener noreferrer" class="project-link">
+                  在线预览 ↗
+                </a>
+              )}
+              {project.repoUrl && (
+                <a href={project.repoUrl} target="_blank" rel="noopener noreferrer" class="project-link">
+                  源码仓库 ↗
+                </a>
+              )}
+            </div>
           </div>
         </article>
       ))
@@ -88,41 +126,63 @@ const statuses = ['全部', '已上线', '开源', '进行中'];
     display: flex;
     flex-wrap: wrap;
     gap: 0.45rem;
-    margin-bottom: 1.75rem;
+    margin-bottom: 1.85rem;
   }
 
   .projects-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.1rem;
+    gap: 1.3rem;
   }
 
   .project-card {
+    padding: 0;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
   }
 
   .project-card:hover {
-    transform: translateY(-2px);
+    transform: translateY(-3px);
+  }
+
+  .project-visual {
+    height: 108px;
+    background: var(--bg-subtle);
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  .project-visual svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .project-content {
+    padding: 1.35rem 1.45rem 1.45rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
   }
 
   .project-top {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 0.75rem;
+    margin-bottom: 0.7rem;
   }
 
   .project-year {
     font-family: var(--font-mono);
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     color: var(--text-muted);
   }
 
   .project-title {
     margin: 0 0 0.3rem;
-    font-size: 1.15rem;
-    font-weight: 650;
+    font-family: var(--font-serif);
+    font-size: 1.24rem;
+    font-weight: 600;
     letter-spacing: -0.015em;
   }
 
@@ -134,16 +194,16 @@ const statuses = ['全部', '已上线', '开源', '进行中'];
   }
 
   .project-desc {
-    margin: 0 0 1.1rem;
+    margin: 0 0 1.15rem;
     font-size: 0.875rem;
     color: var(--text-muted);
-    line-height: 1.65;
+    line-height: 1.7;
   }
 
   .project-stack {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.35rem;
+    gap: 0.38rem;
     margin-top: auto;
     margin-bottom: 1rem;
   }
@@ -151,7 +211,7 @@ const statuses = ['全部', '已上线', '开源', '进行中'];
   .stack-pill {
     font-family: var(--font-mono);
     font-size: 0.72rem;
-    padding: 0.14rem 0.5rem;
+    padding: 0.14rem 0.52rem;
     border-radius: 5px;
     background: var(--bg-subtle);
     color: var(--text-secondary);
@@ -160,14 +220,14 @@ const statuses = ['全部', '已上线', '开源', '进行中'];
   .project-links {
     display: flex;
     align-items: center;
-    gap: 1rem;
-    padding-top: 0.75rem;
+    gap: 1.15rem;
+    padding-top: 0.85rem;
     border-top: 1px solid var(--border);
   }
 
   .project-link {
     font-size: 0.84rem;
-    font-weight: 500;
+    font-weight: 550;
     color: var(--accent);
   }
 

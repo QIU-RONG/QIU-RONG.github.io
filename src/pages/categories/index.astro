@@ -23,14 +23,15 @@ const tags = Array.from(tagMap.entries()).sort((a, b) => b[1] - a[1]);
 ---
 
 <BaseLayout title="分类与标签" description="按主题分类与标签索引浏览所有文章。">
-  <header class="page-header">
+  <header class="page-header reveal">
+    <span class="page-kicker">TAXONOMY</span>
     <h1 class="page-title">分类与标签</h1>
     <p class="page-subtitle">
       目前共有 {categories.length} 个分类、{tags.length} 个标签。点击任意分类或标签可跳转到筛选视图。
     </p>
   </header>
 
-  <section class="archive-section">
+  <section class="archive-section reveal reveal-delay-1">
     <div class="section-header">
       <h2 class="section-title">主题分类</h2>
     </div>
@@ -61,7 +62,7 @@ const tags = Array.from(tagMap.entries()).sort((a, b) => b[1] - a[1]);
     </div>
   </section>
 
-  <section class="archive-section">
+  <section class="archive-section reveal reveal-delay-1">
     <div class="section-header">
       <h2 class="section-title">全部标签</h2>
     </div>
@@ -106,8 +107,9 @@ const tags = Array.from(tagMap.entries()).sort((a, b) => b[1] - a[1]);
   }
 
   .category-name {
-    font-size: 1.05rem;
-    font-weight: 650;
+    font-family: var(--font-serif);
+    font-size: 1.15rem;
+    font-weight: 600;
   }
 
   .category-name:hover {

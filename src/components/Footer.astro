@@ -6,59 +6,99 @@ const year = new Date().getFullYear();
 
 <footer class="site-footer">
   <div class="container footer-inner">
-    <div class="footer-meta">
-      <span>© {year} {SITE.author}</span>
-      <span class="dot">·</span>
-      <span>用 Astro 静心构建</span>
+    <div class="footer-brand">
+      <div class="footer-title">{SITE.title}</div>
+      <p class="footer-tagline">{SITE.subtitle}</p>
     </div>
 
-    <div class="footer-links">
-      {
-        SITE.socials.map((s) => (
-          <a
-            href={s.href}
-            target={s.href.startsWith('http') ? '_blank' : undefined}
-            rel={s.href.startsWith('http') ? 'noopener noreferrer' : undefined}
-            class="footer-link"
-          >
-            {s.name}
-          </a>
-        ))
-      }
+    <div class="footer-right">
+      <div class="footer-links">
+        {
+          SITE.socials.map((s) => (
+            <a
+              href={s.href}
+              target={s.href.startsWith('http') ? '_blank' : undefined}
+              rel={s.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+              class="footer-link"
+            >
+              {s.name}
+            </a>
+          ))
+        }
+      </div>
+      <div class="footer-meta">
+        <span>© {year} {SITE.author}</span>
+        <span aria-hidden="true">·</span>
+        <span>Crafted with Astro</span>
+      </div>
     </div>
   </div>
 </footer>
 
 <style>
   .site-footer {
+    position: relative;
+    z-index: 1;
     border-top: 1px solid var(--border);
-    padding-block: 2rem;
+    padding-block: 2.75rem;
     margin-top: auto;
+    background: linear-gradient(180deg, transparent, var(--bg-subtle));
   }
 
   .footer-inner {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
+    align-items: flex-end;
     justify-content: space-between;
-    gap: 1rem;
+    gap: 1.5rem;
+  }
+
+  .footer-title {
+    font-family: var(--font-serif);
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+  }
+
+  .footer-tagline {
+    margin: 0;
     font-size: 0.85rem;
     color: var(--text-muted);
+  }
+
+  .footer-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.65rem;
+  }
+
+  .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.15rem;
+    font-size: 0.86rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+  }
+
+  .footer-link:hover {
+    color: var(--accent);
   }
 
   .footer-meta {
     display: flex;
     align-items: center;
     gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--text-muted);
   }
 
-  .footer-links {
-    display: flex;
-    align-items: center;
-    gap: 1.15rem;
-  }
-
-  .footer-link:hover {
-    color: var(--text);
+  @media (max-width: 640px) {
+    .footer-right {
+      align-items: flex-start;
+    }
   }
 </style>

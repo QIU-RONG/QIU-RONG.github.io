@@ -12,7 +12,8 @@ const tags = Array.from(new Set(allPosts.flatMap((p) => p.data.tags)));
 ---
 
 <BaseLayout title="文章" description="全部文章列表，支持按分类与标签即时筛选。">
-  <header class="page-header">
+  <header class="page-header reveal">
+    <span class="page-kicker">WRITING ARCHIVE</span>
     <h1 class="page-title">全部文章</h1>
     <p class="page-subtitle">
       共 {allPosts.length} 篇文章，按时间倒序排列。可按分类或标签筛选，或按 <code>⌘K</code> 搜索全文。
@@ -20,7 +21,7 @@ const tags = Array.from(new Set(allPosts.flatMap((p) => p.data.tags)));
   </header>
 
   <!-- Filter Controls -->
-  <section class="filter-panel" aria-label="文章筛选">
+  <section class="filter-panel reveal reveal-delay-1" aria-label="文章筛选">
     <div class="filter-row">
       <span class="filter-label">分类</span>
       <div class="filter-chips" id="category-filters">
@@ -56,9 +57,9 @@ const tags = Array.from(new Set(allPosts.flatMap((p) => p.data.tags)));
   </section>
 
   <!-- Posts List -->
-  <section id="posts-container" class="posts-container">
+  <section id="posts-container" class="posts-container reveal reveal-delay-2">
     {
-      allPosts.map((post) => (
+      allPosts.map((post, idx) => (
         <PostCard
           slug={post.id}
           title={post.data.title}
@@ -67,6 +68,7 @@ const tags = Array.from(new Set(allPosts.flatMap((p) => p.data.tags)));
           category={post.data.category}
           tags={post.data.tags}
           body={post.body}
+          index={idx}
         />
       ))
     }
