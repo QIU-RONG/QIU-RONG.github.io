@@ -36,5 +36,10 @@
     "emitMetadata": "0",
     "inputPosition": "top",
     "lang": "zh-CN"
+  },
+  "feedback": {
+    "githubRepo": "QIU-RONG/Comment",
+    "web3formsKey": "",
+    "formspreeEndpoint": ""
   }
 }

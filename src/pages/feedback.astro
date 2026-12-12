@@ -1,0 +1,598 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE, FEEDBACK } from '../config';
+
+const feedbackTypes = [
+  { value: '内容勘误', desc: '错别字、失效链接或代码错误' },
+  { value: 'Bug 反馈', desc: '页面排版异常、功能报错' },
+  { value: '功能建议', desc: '新功能想法或体验优化建议' },
+  { value: '其他留言', desc: '交流想法、合作或一般提问' },
+];
+
+const hasDirectApi = Boolean(FEEDBACK.web3formsKey || FEEDBACK.formspreeEndpoint);
+---
+
+<BaseLayout title="问题反馈" description={`向 ${SITE.author} 反馈文章错漏、站点 Bug 或提出建议。`}>
+  <header class="page-header reveal">
+    <span class="page-kicker">FEEDBACK &amp; ISSUES</span>
+    <h1 class="page-title">问题反馈</h1>
+    <p class="page-subtitle">
+      无论是文章中的错别字、失效链接、页面 Bug，还是新的想法与建议，都欢迎随时告诉我。支持<strong>免登录直接提交</strong>或通过 <strong>GitHub Issue</strong> 公开追踪。
+    </p>
+  </header>
+
+  <section class="feedback-layout reveal reveal-delay-1">
+    <div class="card feedback-main">
+      <form
+        id="feedback-form"
+        class="feedback-form"
+        data-github-repo={FEEDBACK.githubRepo}
+        data-web3forms-key={FEEDBACK.web3formsKey}
+        data-formspree-endpoint={FEEDBACK.formspreeEndpoint}
+        data-email={SITE.email}
+        data-site-title={SITE.title}
+      >
+        <!-- Anti-spam honeypot -->
+        <input type="checkbox" name="botcheck" id="fb-botcheck" class="sr-only" tabindex="-1" autocomplete="off" />
+
+        <!-- Feedback Type -->
+        <div class="fb-group">
+          <span class="fb-label">反馈类型</span>
+          <div class="type-grid" id="fb-type-grid">
+            {
+              feedbackTypes.map((t, idx) => (
+                <button
+                  type="button"
+                  class:list={['type-card', { active: idx === 0 }]}
+                  data-fb-type={t.value}
+                >
+                  <span class="type-name">{t.value}</span>
+                  <span class="type-desc">{t.desc}</span>
+                </button>
+              ))
+            }
+          </div>
+          <input type="hidden" id="fb-type" value={feedbackTypes[0].value} />
+        </div>
+
+        <!-- Title -->
+        <label class="fb-field">
+          <span class="fb-label">简短标题 <em class="req">*</em></span>
+          <input
+            type="text"
+            id="fb-title"
+            placeholder="例如：某篇文章代码块换行异常 / 建议增加某功能"
+            maxlength="120"
+            required
+          />
+        </label>
+
+        <!-- Details -->
+        <label class="fb-field">
+          <span class="fb-label">详细说明 <em class="req">*</em></span>
+          <textarea
+            id="fb-message"
+            rows="6"
+            placeholder="请描述你遇到的问题、期望的效果或想说的话（支持粘贴报错信息或截图链接）..."
+            required
+          ></textarea>
+        </label>
+
+        <!-- Page URL & Contact -->
+        <div class="fb-row-2">
+          <label class="fb-field">
+            <span class="fb-label">相关页面链接（选填）</span>
+            <input type="text" id="fb-page" placeholder="https://qiu-rong.github.io/..." />
+          </label>
+
+          <label class="fb-field">
+            <span class="fb-label">你的称呼 / 邮箱（选填，便于回复）</span>
+            <input type="text" id="fb-contact" placeholder="昵称或邮箱地址" />
+          </label>
+        </div>
+
+        <!-- Status Message -->
+        <div id="fb-status" class="fb-status" hidden role="status"></div>
+
+        <!-- Dual Channel Submit Buttons -->
+        <div class="fb-actions">
+          <button type="submit" id="fb-submit-email" class="btn-primary-fb">
+            <span>{hasDirectApi ? '免登录直接发送' : '邮件发送反馈'}</span>
+            <span aria-hidden="true">→</span>
+          </button>
+
+          <button type="button" id="fb-submit-github" class="btn-secondary-fb">
+            <span>通过 GitHub Issue 提交 ↗</span>
+          </button>
+        </div>
+
+        {
+          !hasDirectApi && (
+            <p class="fb-hint">
+              当前为免配置邮件模式（点击将自动生成预填邮件）；站长可在 <a href="/admin">写作台 → 站点设置</a> 中填入免费的 Web3Forms Key 或 Formspree 地址，开启网页内免跳转直发。
+            </p>
+          )
+        }
+      </form>
+    </div>
+
+    <!-- Side Cards -->
+    <aside class="feedback-aside">
+      <div class="card aside-card">
+        <div class="aside-kicker">TWO CHANNELS</div>
+        <h2 class="aside-title">两种反馈方式说明</h2>
+        <ul class="aside-list">
+          <li>
+            <strong>免登录表单</strong>：无需 GitHub 账号，适合所有读者快速留言或私密联系。
+          </li>
+          <li>
+            <strong>GitHub Issue</strong>：自动将你填写的标题、正文与来源链接预填到仓库 Issue，方便公开跟踪处理进度。
+          </li>
+        </ul>
+      </div>
+
+      <div class="card aside-card">
+        <div class="aside-kicker">QUICK LINKS</div>
+        <h2 class="aside-title">其他方式</h2>
+        <div class="quick-links">
+          <a
+            href={`https://github.com/${FEEDBACK.githubRepo}/issues`}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="quick-link-item"
+          >
+            <span>查看公开反馈列表（GitHub Issues）</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+          <a href={`mailto:${SITE.email}`} class="quick-link-item">
+            <span>直接发送邮件：{SITE.email}</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+          <a href="/about" class="quick-link-item">
+            <span>了解更多关于作者的信息</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+    </aside>
+  </section>
+</BaseLayout>
+
+<script is:inline>
+  (() => {
+    const form = document.getElementById('feedback-form');
+    if (!form) return;
+
+    const typeButtons = Array.from(document.querySelectorAll('[data-fb-type]'));
+    const typeInput = document.getElementById('fb-type');
+    const titleInput = document.getElementById('fb-title');
+    const messageInput = document.getElementById('fb-message');
+    const pageInput = document.getElementById('fb-page');
+    const contactInput = document.getElementById('fb-contact');
+    const botcheckInput = document.getElementById('fb-botcheck');
+    const statusEl = document.getElementById('fb-status');
+    const emailSubmitBtn = document.getElementById('fb-submit-email');
+    const githubSubmitBtn = document.getElementById('fb-submit-github');
+
+    const githubRepo = form.dataset.githubRepo || 'QIU-RONG/Comment';
+    const web3formsKey = (form.dataset.web3formsKey || '').trim();
+    const formspreeEndpoint = (form.dataset.formspreeEndpoint || '').trim();
+    const targetEmail = (form.dataset.email || 'hello@example.com').trim();
+    const siteTitle = form.dataset.siteTitle || '博客';
+
+    // Auto-fill source page URL from ?from=...
+    const params = new URLSearchParams(window.location.search);
+    const fromParam = params.get('from');
+    if (fromParam && pageInput) {
+      const fullUrl = fromParam.startsWith('http')
+        ? fromParam
+        : `${window.location.origin}${fromParam.startsWith('/') ? '' : '/'}${fromParam}`;
+      pageInput.value = fullUrl;
+    }
+
+    typeButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const val = btn.dataset.fbType || '内容勘误';
+        if (typeInput) typeInput.value = val;
+        typeButtons.forEach((b) => b.classList.toggle('active', b === btn));
+      });
+    });
+
+    function showStatus(msg, kind) {
+      if (!statusEl) return;
+      statusEl.textContent = msg;
+      statusEl.className = `fb-status status-${kind}`;
+      statusEl.hidden = false;
+    }
+
+    function collectValues() {
+      return {
+        type: typeInput?.value || '内容勘误',
+        title: (titleInput?.value || '').trim(),
+        message: (messageInput?.value || '').trim(),
+        page: (pageInput?.value || '').trim(),
+        contact: (contactInput?.value || '').trim(),
+      };
+    }
+
+    function buildFormattedBody(data) {
+      const lines = [
+        `**反馈类型**：${data.type}`,
+        data.page ? `**相关页面**：${data.page}` : null,
+        data.contact ? `**联系方式**：${data.contact}` : null,
+        '',
+        '### 详细说明',
+        data.message,
+      ].filter((line) => line !== null);
+      return lines.join('\n');
+    }
+
+    // Channel 1: Direct AJAX form (Web3Forms / Formspree) or mailto fallback
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (botcheckInput && botcheckInput.checked) return;
+
+      const data = collectValues();
+      if (!data.title || !data.message) {
+        showStatus('请填写简短标题与详细说明后再提交。', 'error');
+        return;
+      }
+
+      if (web3formsKey) {
+        emailSubmitBtn.disabled = true;
+        showStatus('正在发送你的反馈...', 'info');
+        try {
+          const res = await fetch('https://api.web3forms.com/submit', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({
+              access_key: web3formsKey,
+              subject: `[${siteTitle} · ${data.type}] ${data.title}`,
+              from_name: data.contact || '博客访客',
+              replyto: data.contact.includes('@') ? data.contact : undefined,
+              message: buildFormattedBody(data),
+              botcheck: false,
+            }),
+          });
+          const json = await res.json();
+          if (!res.ok || !json.success) {
+            throw new Error(json.message || '提交失败');
+          }
+          showStatus('感谢你的反馈！消息已成功发送给站长。', 'success');
+          form.reset();
+          if (typeInput) typeInput.value = '内容勘误';
+          typeButtons.forEach((b, i) => b.classList.toggle('active', i === 0));
+        } catch (err) {
+          showStatus(`发送失败（${err.message || '网络异常'}），你也可以点击右侧通过 GitHub Issue 提交。`, 'error');
+        } finally {
+          emailSubmitBtn.disabled = false;
+        }
+        return;
+      }
+
+      if (formspreeEndpoint) {
+        emailSubmitBtn.disabled = true;
+        showStatus('正在发送你的反馈...', 'info');
+        try {
+          const res = await fetch(formspreeEndpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({
+              _subject: `[${siteTitle} · ${data.type}] ${data.title}`,
+              type: data.type,
+              title: data.title,
+              page: data.page,
+              contact: data.contact,
+              message: data.message,
+            }),
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          showStatus('感谢你的反馈！消息已成功发送给站长。', 'success');
+          form.reset();
+          if (typeInput) typeInput.value = '内容勘误';
+          typeButtons.forEach((b, i) => b.classList.toggle('active', i === 0));
+        } catch (err) {
+          showStatus(`发送失败（${err.message || '网络异常'}），你也可以点击右侧通过 GitHub Issue 提交。`, 'error');
+        } finally {
+          emailSubmitBtn.disabled = false;
+        }
+        return;
+      }
+
+      // Fallback: pre-filled mailto
+      const subject = encodeURIComponent(`[${siteTitle} · ${data.type}] ${data.title}`);
+      const body = encodeURIComponent(buildFormattedBody(data));
+      window.location.href = `mailto:${encodeURIComponent(targetEmail)}?subject=${subject}&body=${body}`;
+      showStatus('已为你唤起默认邮件应用并预填好反馈内容；如果没有弹出，也可以直接点击右侧 GitHub Issue 提交。', 'info');
+    });
+
+    // Channel 2: GitHub Issue pre-filled link
+    githubSubmitBtn?.addEventListener('click', () => {
+      const data = collectValues();
+      const issueTitle = `[${data.type}] ${data.title || '站点问题反馈'}`;
+      const issueBody = data.message
+        ? buildFormattedBody(data)
+        : `**反馈类型**：${data.type}\n${data.page ? `**相关页面**：${data.page}\n` : ''}\n### 详细说明\n（请在此填写具体内容）`;
+
+      const url = new URL(`https://github.com/${githubRepo}/issues/new`);
+      url.searchParams.set('title', issueTitle);
+      url.searchParams.set('body', issueBody);
+      window.open(url.toString(), '_blank', 'noopener,noreferrer');
+    });
+  })();
+</script>
+
+<style>
+  .feedback-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.85fr);
+    align-items: start;
+    gap: 1.5rem;
+  }
+
+  .feedback-main {
+    padding: 1.75rem;
+  }
+
+  .feedback-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+  }
+
+  .fb-group,
+  .fb-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .fb-label {
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .req {
+    color: var(--accent);
+    font-style: normal;
+  }
+
+  .type-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+  }
+
+  .type-card {
+    text-align: left;
+    padding: 0.7rem 0.85rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    gap: 0.18rem;
+    transition: all var(--transition);
+  }
+
+  .type-card:hover {
+    border-color: var(--border-strong);
+    background: var(--bg-subtle);
+  }
+
+  .type-card.active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .type-name {
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+
+  .type-card.active .type-name {
+    color: var(--accent);
+  }
+
+  .type-desc {
+    font-size: 0.74rem;
+    color: var(--text-muted);
+    line-height: 1.4;
+  }
+
+  .fb-field input,
+  .fb-field textarea {
+    width: 100%;
+    padding: 0.62rem 0.85rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.92rem;
+    line-height: 1.65;
+    outline: none;
+    transition: border-color var(--transition);
+  }
+
+  .fb-field input:focus,
+  .fb-field textarea:focus {
+    border-color: var(--accent);
+  }
+
+  .fb-row-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem;
+  }
+
+  .fb-status {
+    padding: 0.75rem 0.95rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.86rem;
+    line-height: 1.55;
+  }
+
+  .fb-status.status-info {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-strong);
+    color: var(--text-secondary);
+  }
+
+  .fb-status.status-success {
+    background: rgba(34, 197, 94, 0.12);
+    border: 1px solid rgba(34, 197, 94, 0.3);
+    color: #15803d;
+  }
+
+  :global(html.dark) .fb-status.status-success {
+    color: #4ade80;
+  }
+
+  .fb-status.status-error {
+    background: rgba(239, 68, 68, 0.12);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    color: #dc2626;
+  }
+
+  :global(html.dark) .fb-status.status-error {
+    color: #f87171;
+  }
+
+  .fb-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    padding-top: 0.25rem;
+  }
+
+  .btn-primary-fb,
+  .btn-secondary-fb {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    padding: 0.66rem 1.3rem;
+    border-radius: var(--radius-full);
+    font-size: 0.88rem;
+    font-weight: 600;
+    transition: all var(--transition);
+  }
+
+  .btn-primary-fb {
+    background: var(--text);
+    color: var(--bg);
+    border: 1px solid var(--text);
+  }
+
+  .btn-primary-fb:hover:not(:disabled) {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    transform: translateY(-1px);
+  }
+
+  .btn-primary-fb:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .btn-secondary-fb {
+    background: var(--bg-elevated);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  .btn-secondary-fb:hover {
+    border-color: var(--border-strong);
+    background: var(--bg-subtle);
+    transform: translateY(-1px);
+  }
+
+  .fb-hint {
+    margin: 0;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    line-height: 1.65;
+  }
+
+  .fb-hint a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  /* Aside */
+  .feedback-aside {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+  }
+
+  .aside-card {
+    padding: 1.35rem;
+  }
+
+  .aside-kicker {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    color: var(--accent);
+    margin-bottom: 0.45rem;
+  }
+
+  .aside-title {
+    margin: 0 0 0.75rem;
+    font-family: var(--font-serif);
+    font-size: 1.08rem;
+    font-weight: 600;
+  }
+
+  .aside-list {
+    margin: 0;
+    padding-left: 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    line-height: 1.65;
+  }
+
+  .quick-links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .quick-link-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.55rem 0.75rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    font-size: 0.83rem;
+    color: var(--text-secondary);
+  }
+
+  .quick-link-item:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  @media (max-width: 780px) {
+    .feedback-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .type-grid,
+    .fb-row-2 {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

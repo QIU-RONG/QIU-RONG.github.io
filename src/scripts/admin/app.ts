@@ -64,6 +64,11 @@ interface SiteJson {
     inputPosition: string;
     lang: string;
   };
+  feedback?: {
+    githubRepo: string;
+    web3formsKey: string;
+    formspreeEndpoint: string;
+  };
 }
 
 const STORAGE_KEY = 'shiguang_admin_auth_v1';
@@ -765,6 +770,11 @@ export function initAdminApp() {
     setVal('set-giscus-category', siteJson.giscus.category);
     setVal('set-giscus-categoryId', siteJson.giscus.categoryId);
 
+    const fb = siteJson.feedback || { githubRepo: 'QIU-RONG/Comment', web3formsKey: '', formspreeEndpoint: '' };
+    setVal('set-fb-repo', fb.githubRepo || 'QIU-RONG/Comment');
+    setVal('set-fb-web3forms', fb.web3formsKey || '');
+    setVal('set-fb-formspree', fb.formspreeEndpoint || '');
+
     renderSocialsEditor();
   }
 
@@ -790,6 +800,12 @@ export function initAdminApp() {
     siteJson.giscus.repoId = getVal('set-giscus-repoId');
     siteJson.giscus.category = getVal('set-giscus-category');
     siteJson.giscus.categoryId = getVal('set-giscus-categoryId');
+
+    siteJson.feedback = {
+      githubRepo: getVal('set-fb-repo') || 'QIU-RONG/Comment',
+      web3formsKey: getVal('set-fb-web3forms'),
+      formspreeEndpoint: getVal('set-fb-formspree'),
+    };
 
     saveSiteBtn.disabled = true;
     try {

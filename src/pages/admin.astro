@@ -401,6 +401,27 @@ import { SITE } from '../config';
                   </label>
                 </div>
               </div>
+
+              <div class="card settings-card">
+                <h2 class="settings-card-title">问题反馈通道配置（/feedback）</h2>
+                <p class="manage-desc" style="margin-bottom: 1rem;">
+                  填入 <a href="https://web3forms.com/" target="_blank" rel="noopener noreferrer" style="color: var(--accent); text-decoration: underline;">Web3Forms</a> 免费 Access Key 或 Formspree 地址后，访客可在反馈页免登录直发邮件到你的邮箱（留空则自动降级为预填邮件客户端）。
+                </p>
+                <div class="form-grid-2">
+                  <label class="field" style="grid-column: 1 / -1;">
+                    <span>GitHub Issues 接收仓库 (owner/repo)</span>
+                    <input type="text" id="set-fb-repo" placeholder="QIU-RONG/Comment" />
+                  </label>
+                  <label class="field">
+                    <span>Web3Forms Access Key（推荐，免费）</span>
+                    <input type="text" id="set-fb-web3forms" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" />
+                  </label>
+                  <label class="field">
+                    <span>或 Formspree Endpoint（可选）</span>
+                    <input type="url" id="set-fb-formspree" placeholder="https://formspree.io/f/xxxxxxx" />
+                  </label>
+                </div>
+              </div>
             </div>
           </form>
         </div>
